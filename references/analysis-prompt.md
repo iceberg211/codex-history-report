@@ -2,7 +2,7 @@
 
 当你已经拿到 `scripts/extract_session_facts.py` 产出的 evidence JSON 后，用下面这套思路生成最终报告数据。
 
-目标不是输出一个极简摘要，而是输出一份**符合旧版洞察页面章节结构**的完整报告 JSON。
+目标不是输出一个极简摘要，而是输出一份**符合报告页面章节结构**的完整报告 JSON。
 
 ## 分析步骤
 
@@ -30,10 +30,10 @@
 - 哪些东西更像 Agent / Automation
 - 哪些东西其实应该沉淀进 `AGENTS.md`
 
-### Step 3 — 产出旧版页面 schema
+### Step 3 — 产出报告页面结构
 
-不要输出简化版 schema。  
-必须输出符合 `references/report-schema.md` 的完整对象，也就是旧版页面需要的那一整套字段：
+不要输出简化版结构。  
+必须输出符合 `references/report-schema.md` 的完整对象，也就是报告页面需要的那一整套字段：
 
 - `glance_sections`
 - `nav`
@@ -96,14 +96,14 @@
 ## 可直接复用的提示词
 
 ```text
-基于我提供的 Codex history evidence JSON，生成一份符合旧版 Codex 洞察页面结构的报告 JSON。
+基于我提供的 Codex history evidence JSON，生成一份符合 Codex 洞察页面结构的报告 JSON。
 
 要求：
 1. 只依据 evidence JSON 中的 transcript 行为信号做判断
 2. 识别高频 workflow、稳定偏好、外部依赖模式和潜在自动化机会
 3. 区分 Skill / Plugin / MCP server / Agent / Automation / AGENTS.md 各自更适合承载什么
-4. 输出必须符合 report-schema.md 定义的完整旧版 schema
-5. 不要输出极简版 summary-only schema
+4. 输出必须符合 report-schema.md 定义的完整报告结构
+5. 不要输出极简版 summary-only 结构
 
 质量标准：
 - 具体，不要空泛

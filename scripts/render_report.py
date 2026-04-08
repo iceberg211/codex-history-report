@@ -14,7 +14,7 @@ DEFAULT_OUTPUT = "codex-history-report.html"
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Render a Codex history report JSON file into the legacy insights HTML layout.",
+        description="Render a Codex history report JSON file into the insights HTML layout.",
     )
     parser.add_argument(
         "--input",

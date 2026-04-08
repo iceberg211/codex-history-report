@@ -1,66 +1,81 @@
 ---
 name: codex-history-report
-description: Analyze Codex transcript history, cluster recurring workflows, identify stable usage patterns, and turn the result into a structured HTML report. Use when Codex needs to scan `~/.codex/sessions/**/*.jsonl` and `~/.codex/archived_sessions/*.jsonl`, summarize how the user actually works, recommend which patterns belong in a Skill, Plugin / MCP server, Agent / Automation, or `AGENTS.md`, and render a shareable HTML report.
+description: 分析 Codex 历史对话记录，识别高频工作流、工具使用方式、长期偏好与自动化机会，并生成结构化 JSON 报告和 HTML 页面。适用于需要扫描 `~/.codex/sessions/**/*.jsonl` 与 `~/.codex/archived_sessions/*.jsonl`、总结实际使用模式并输出可视化结果的场景。
 ---
 
 # Codex History Report
 
 ## Overview
 
-这个 skill 的核心是三步：
+这个 skill 用来分析当前用户本机的 Codex 历史 transcript，并输出结构化报告与 HTML 页面。
 
-1. 抽 transcript 证据
-2. 用 Codex 做工作流分析
-3. 把分析结果渲染成旧版洞察 HTML
+它适合处理这些需求：
 
-脚本只负责“抽证据”和“渲染”，不负责把整份洞察写死在代码里。
-最终 HTML 需要保留旧版页面的章节结构和样式，不走极简摘要页。
+- 复盘自己如何使用 Codex
+- 识别高频工作流和重复工具链
+- 判断哪些模式更适合整理成 Skill、Plugin / MCP、Automation 或 `AGENTS.md`
+- 生成一份适合阅读和分享的 HTML 报告
+
+## When To Use
+
+当用户提出类似需求时使用这个 skill：
+
+- 分析我的 Codex 历史对话
+- 看看我平时都在用 Codex 做什么
+- 总结我的工作流、技能使用方式、MCP 使用情况
+- 生成我的 Codex 使用报告
+- 做一个 Codex 使用画像或 HTML 报告
 
 ## Workflow
 
-1. 先确认用户要的是：
-   - 纯分析结论
-   - 结构化 JSON
-   - 可分享的 HTML 报告
-2. 运行 `scripts/extract_session_facts.py`，从 `~/.codex/sessions/**/*.jsonl` 和 `~/.codex/archived_sessions/*.jsonl` 抽取 evidence JSON。
-3. 把 transcript 文件当作主来源；`session_index.jsonl` 和 `history.jsonl` 只作为辅助元数据。
-4. 忽略重复 system / developer boilerplate，除非它们揭示了稳定偏好或长期约束。
-5. 读取以下参考文件：
+1. 优先运行 `scripts/run_full_report.py`。
+2. 从 `~/.codex/sessions/**/*.jsonl` 和 `~/.codex/archived_sessions/*.jsonl` 提取 evidence JSON。
+3. 读取这些文件：
    - `references/analysis-prompt.md`
    - `references/report-playbook.md`
    - `references/report-schema.md`
-6. 基于 evidence JSON 进行分析，输出符合 `report-schema.md` 的旧版报告 JSON。
-7. 如果用户需要 HTML，运行 `scripts/render_report.py` 把报告 JSON 渲染成旧版洞察页面。
-8. 检查 HTML 是否和 evidence 对得上，必要时调整报告 JSON 再重渲染。
+   - 刚生成的 evidence JSON
+4. 基于 evidence JSON 生成报告 JSON。
+5. 运行 `scripts/render_report.py` 生成 HTML。
+6. 检查 HTML 中的章节、统计和结论是否与 evidence 一致。
 
 ## Commands
 
 常用命令：
 
 ```bash
-# Step 1: 抽取 transcript 证据
-python3 skills/codex-history-report/scripts/extract_session_facts.py
-python3 skills/codex-history-report/scripts/extract_session_facts.py --output /tmp/codex-history-evidence.json
+# 推荐入口
+python3 scripts/run_full_report.py
 
-# Step 3: 把分析结果 JSON 渲染成 HTML
-python3 skills/codex-history-report/scripts/render_report.py --input /tmp/codex-history-report.json
-python3 skills/codex-history-report/scripts/render_report.py --input /tmp/codex-history-report.json --output ./reports/codex-history-report.html
+# 只提取 evidence
+python3 scripts/extract_session_facts.py
+python3 scripts/extract_session_facts.py --output /tmp/codex-history-evidence.json
+
+# 只渲染 HTML
+python3 scripts/render_report.py --input /tmp/codex-history-report.json
+python3 scripts/render_report.py --input /tmp/codex-history-report.json --output ./reports/codex-history-report.html
 ```
 
-如果 transcript 不在默认位置，再加 `--source-root`：
+如果 transcript 不在默认位置：
 
 ```bash
-python3 skills/codex-history-report/scripts/extract_session_facts.py \
+python3 scripts/run_full_report.py \
   --source-root ~/.codex/sessions \
   --source-root ~/.codex/archived_sessions
 ```
 
+如果已经有 evidence，只想继续生成任务包和 HTML：
+
+```bash
+python3 scripts/run_full_report.py --skip-extract
+```
+
 ## Output Expectations
 
-- 结论必须来自 transcript 行为，不是关键词拼贴
-- 工作流聚类优先保留高信号模式
-- 要区分顶层用户工作流与内部子代理探索
-- 报告 JSON 必须能支撑旧版页面的完整章节：
+- 结论必须来自 transcript 行为证据
+- 要区分顶层用户工作流与子代理探索
+- 工作流优先聚焦高频、可复用、信号明确的模式
+- HTML 页面至少包含这些章节：
   - 一眼看完
   - 你在做什么
   - 你如何使用 Codex
@@ -69,18 +84,11 @@ python3 skills/codex-history-report/scripts/extract_session_facts.py \
   - 需要改进的地方
   - 更适合你的用法
   - 未来展望
-- `features` 和 `horizon` 必须包含可复制 prompt
-- `frictions` 需要同时提供说明文案和图表数据
+- `features` 和 `horizon` 需要给出可直接使用的 prompt
+- 输出文件默认保留在本地，不要默认发送到外部服务
 
 ## References
 
 - `references/analysis-prompt.md`
-  用于分析 evidence JSON 并产出报告 JSON
 - `references/report-playbook.md`
-  用于约束聚类、归类和写作方式
 - `references/report-schema.md`
-  用于定义渲染器吃的报告 JSON 结构
-
-## Legacy
-
-`scripts/build_usage_report.py` 仍然可以作为快速基线脚本使用。当前 `scripts/render_report.py` 直接复用它的旧版 HTML 模板，因此页面风格与章节结构会保持一致。
