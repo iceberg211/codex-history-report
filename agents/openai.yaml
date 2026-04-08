@@ -1,0 +1,3 @@
+interface:
+  display_name: "Codex History Report"
+  short_description: "Extract Codex history evidence, analyze workflows, and render HTML"
