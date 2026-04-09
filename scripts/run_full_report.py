@@ -71,7 +71,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--prompt-output",
-        help="Optional analysis handoff markdown path. Defaults to <output-dir>/codex-history-analysis-request.md",
+        help="Optional markdown path for exporting an analysis handoff note.",
     )
     parser.add_argument(
         "--title",
@@ -217,7 +217,7 @@ def main() -> None:
     evidence_path = Path(args.evidence_output).expanduser() if args.evidence_output else output_dir / "codex-history-evidence.json"
     report_path = Path(args.report_output).expanduser() if args.report_output else output_dir / "codex-history-report.json"
     html_path = Path(args.html_output).expanduser() if args.html_output else output_dir / "codex-history-report.html"
-    prompt_path = Path(args.prompt_output).expanduser() if args.prompt_output else output_dir / "codex-history-analysis-request.md"
+    prompt_path = Path(args.prompt_output).expanduser() if args.prompt_output else None
     source_roots = [Path(path).expanduser() for path in args.source_root] or list(DEFAULT_SESSION_ROOTS)
 
     if args.skip_extract:
@@ -229,26 +229,27 @@ def main() -> None:
         evidence = extract_evidence(source_roots, evidence_path)
         print(f"Wrote evidence: {evidence_path}")
 
-    prompt_path.parent.mkdir(parents=True, exist_ok=True)
-    prompt_path.write_text(
-        build_analysis_request(
-            evidence=evidence,
-            evidence_path=evidence_path,
-            report_path=report_path,
-            html_path=html_path,
-            title=args.title,
-            repo_root=repo_root,
-        ),
-        encoding="utf-8",
-    )
-    print(f"Wrote analysis request: {prompt_path}")
+    if prompt_path:
+        prompt_path.parent.mkdir(parents=True, exist_ok=True)
+        prompt_path.write_text(
+            build_analysis_request(
+                evidence=evidence,
+                evidence_path=evidence_path,
+                report_path=report_path,
+                html_path=html_path,
+                title=args.title,
+                repo_root=repo_root,
+            ),
+            encoding="utf-8",
+        )
+        print(f"Wrote analysis note: {prompt_path}")
 
     if report_path.exists():
         render_report(report_path, html_path, args.title)
         print(f"Wrote HTML: {html_path}")
     else:
         print(f"Report JSON not found yet: {report_path}")
-        print("Next step: ask Codex to read the generated analysis request and write the report JSON.")
+        print("Next step: ask Codex to read the evidence JSON, generate the report JSON, then render HTML.")
 
 
 if __name__ == "__main__":

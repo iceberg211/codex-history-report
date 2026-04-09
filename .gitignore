@@ -7,5 +7,8 @@ __pycache__/
 .mypy_cache/
 .venv/
 venv/
+codex-history-evidence.json
+codex-history-report.json
+codex-history-report.html
 codex-insights-report.html
 reports/

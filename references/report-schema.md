@@ -2,7 +2,7 @@
 
 ## 目标
 
-这份字段说明定义了 HTML 洞察页面使用的输入格式，直接对应 [scripts/build_usage_report.py](/Users/hewei/Documents/GitHub/codex-history-report/scripts/build_usage_report.py) 里的 HTML 模板和 [scripts/render_report.py](/Users/hewei/Documents/GitHub/codex-history-report/scripts/render_report.py) 的渲染行为。
+这份字段说明定义了 HTML 洞察页面使用的输入格式，直接对应 `scripts/build_usage_report.py` 里的 HTML 模板和 `scripts/render_report.py` 的渲染行为。
 
 重点不是做一个极简摘要页，而是提供完整章节结构：
 
@@ -29,8 +29,8 @@
     "days_span": 243,
     "report_generated_at": "2026-04-09 00:40",
     "source_roots": [
-      "/Users/hewei/.codex/sessions",
-      "/Users/hewei/.codex/archived_sessions"
+      "<HOME>/.codex/sessions",
+      "<HOME>/.codex/archived_sessions"
     ]
   },
   "glance_sections": [],
@@ -253,7 +253,7 @@
 
 ## 渲染约束
 
-- [scripts/render_report.py](/Users/hewei/Documents/GitHub/codex-history-report/scripts/render_report.py) 直接调用页面渲染器，所以字段名必须完全对齐。
+- `scripts/render_report.py` 直接调用页面渲染器，所以字段名必须完全对齐。
 - 这份字段说明不是极简摘要版；它本来就要求更完整的 narrative 和章节数据。
 - 如果某个章节没有内容，也建议保留字段，并给出空数组或空字符串，避免渲染时报错。
 

@@ -7,14 +7,9 @@ description: 分析 Codex 历史对话记录，识别高频工作流、工具使
 
 ## Overview
 
-这个 skill 用来分析当前用户本机的 Codex 历史 transcript，并输出结构化报告与 HTML 页面。
+这个 skill 用来分析当前用户本机的 Codex 历史 transcript，并直接输出报告 JSON 与 HTML 页面。
 
-它适合处理这些需求：
-
-- 复盘自己如何使用 Codex
-- 识别高频工作流和重复工具链
-- 判断哪些模式更适合整理成 Skill、Plugin / MCP、Automation 或 `AGENTS.md`
-- 生成一份适合阅读和分享的 HTML 报告
+当触发这个 skill 时，Codex 应该自己完成分析，不要停在中间产物，也不要把用户再交回去做第二次提示词拼装。
 
 ## When To Use
 
@@ -28,30 +23,26 @@ description: 分析 Codex 历史对话记录，识别高频工作流、工具使
 
 ## Workflow
 
-1. 优先运行 `scripts/run_full_report.py`。
-2. 从 `~/.codex/sessions/**/*.jsonl` 和 `~/.codex/archived_sessions/*.jsonl` 提取 evidence JSON。
-3. 读取这些文件：
+1. 读取 `~/.codex/sessions/**/*.jsonl` 和 `~/.codex/archived_sessions/*.jsonl`。
+2. 如果 transcript 数量较多，先运行 `scripts/extract_session_facts.py` 提取 evidence JSON。
+3. 读取以下参考文件：
    - `references/analysis-prompt.md`
    - `references/report-playbook.md`
    - `references/report-schema.md`
-   - 刚生成的 evidence JSON
-4. 基于 evidence JSON 生成报告 JSON。
-5. 运行 `scripts/render_report.py` 生成 HTML。
-6. 检查 HTML 中的章节、统计和结论是否与 evidence 一致。
+4. 由 Codex 直接基于 transcript 或 evidence JSON 完成分析，生成报告 JSON。
+5. 运行 `scripts/render_report.py` 输出 HTML。
+6. 检查 HTML 中的章节、统计和结论是否与 evidence 对齐。
 
 ## Commands
 
 常用命令：
 
 ```bash
-# 推荐入口
-python3 scripts/run_full_report.py
-
-# 只提取 evidence
+# 提取 evidence
 python3 scripts/extract_session_facts.py
 python3 scripts/extract_session_facts.py --output /tmp/codex-history-evidence.json
 
-# 只渲染 HTML
+# 渲染 HTML
 python3 scripts/render_report.py --input /tmp/codex-history-report.json
 python3 scripts/render_report.py --input /tmp/codex-history-report.json --output ./reports/codex-history-report.html
 ```
@@ -59,14 +50,15 @@ python3 scripts/render_report.py --input /tmp/codex-history-report.json --output
 如果 transcript 不在默认位置：
 
 ```bash
-python3 scripts/run_full_report.py \
+python3 scripts/extract_session_facts.py \
   --source-root ~/.codex/sessions \
   --source-root ~/.codex/archived_sessions
 ```
 
-如果已经有 evidence，只想继续生成任务包和 HTML：
+如果只想在本地先准备 evidence，或者在已有报告 JSON 时顺手渲染 HTML：
 
 ```bash
+python3 scripts/run_full_report.py
 python3 scripts/run_full_report.py --skip-extract
 ```
 
@@ -75,6 +67,7 @@ python3 scripts/run_full_report.py --skip-extract
 - 结论必须来自 transcript 行为证据
 - 要区分顶层用户工作流与子代理探索
 - 工作流优先聚焦高频、可复用、信号明确的模式
+- 不要把流程停在 evidence 提取或中间说明文件
 - HTML 页面至少包含这些章节：
   - 一眼看完
   - 你在做什么
